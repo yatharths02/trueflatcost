@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ZONES, calcEmi, calcModt } from '@/data/zones';
 import { calculateFlatCost } from '@/lib/flat-cost';
+import { getSiteUrl } from '@/lib/site-url';
 
 describe('calcEmi', () => {
   it('calculates a standard monthly EMI', () => {
@@ -116,5 +117,24 @@ describe('calculateFlatCost', () => {
     });
 
     expect(result.rbiMinDown).toBe(25);
+  });
+});
+
+describe('getSiteUrl', () => {
+  it('uses the production default when the setting is empty', () => {
+    expect(getSiteUrl('  ')).toBe('https://trueflatcost.in');
+  });
+
+  it('normalizes a bare hostname and trailing slash', () => {
+    expect(getSiteUrl(' example.com/ ')).toBe('https://example.com');
+  });
+
+  it('rejects invalid URLs with a configuration-specific error', () => {
+    expect(() => getSiteUrl('not a url')).toThrow(
+      'NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL or hostname.',
+    );
+    expect(() => getSiteUrl('ftp://example.com')).toThrow(
+      'NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL or hostname.',
+    );
   });
 });

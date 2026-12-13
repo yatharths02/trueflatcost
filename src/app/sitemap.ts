@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { ZONES } from '@/data/zones';
 import { CITY_GUIDES } from '@/data/guides';
+import { getSiteUrl } from '@/lib/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://trueflatcost.in';
+  const base = getSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   const now = new Date();
   return [
     { url: base, lastModified: now, changeFrequency: 'weekly', priority: 1.0 },

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ZONES, ZoneConfig, OwnerType, DealType } from '@/data/zones';
 import { calculateFlatCost } from '@/lib/flat-cost';
+import { getSiteUrl } from '@/lib/site-url';
 
 interface Props {
   initialZoneId?: string;
@@ -75,7 +76,7 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
   }
 
   function handleWhatsAppShare() {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://trueflatcost.in';
+    const siteUrl = getSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
     const msg = [
       `🏠 True Flat Cost (${zone.name})`,
       `Base: ${fmtCompact(basePriceL * 100000)} | All-In: ${fmtCompact(calc.allInCostRs)}`,

@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
 import { Inter } from 'next/font/google';
+import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://trueflatcost.in';
+const siteUrl = getSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
 
 export const metadata: Metadata = {

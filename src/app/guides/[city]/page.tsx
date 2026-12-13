@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CITY_GUIDES, getGuideByCity } from '@/data/guides';
 import { AdSlot } from '@/components/AdSlot';
 import { AffiliateCard } from '@/components/AffiliateCard';
+import { getSiteUrl } from '@/lib/site-url';
 
 export function generateStaticParams() {
   return CITY_GUIDES.map((g) => ({ city: g.citySlug }));
@@ -30,7 +31,7 @@ export default async function CityGuidePage({ params }: { params: Promise<{ city
   const g = getGuideByCity(city);
   if (!g) notFound();
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://trueflatcost.in';
+  const baseUrl = getSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
