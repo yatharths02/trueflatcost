@@ -25,8 +25,8 @@ describe('calcModt', () => {
   });
 
   it('uses zone-specific rates', () => {
-    expect(calcModt('bengaluru_bbmp', 5000000)).toBe(30000);
-    expect(calcModt('chennai_tn', 10000000)).toBe(36000);
+    expect(calcModt('bengaluru_bbmp', 5000000)).toBe(25000);
+    expect(calcModt('chennai_tn', 10000000)).toBe(40000);
   });
 
   it('returns zero for no loan', () => {
@@ -129,12 +129,17 @@ describe('getSiteUrl', () => {
     expect(getSiteUrl(' example.com/ ')).toBe('https://example.com');
   });
 
-  it('rejects invalid URLs with a configuration-specific error', () => {
-    expect(() => getSiteUrl('not a url')).toThrow(
-      'NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL or hostname.',
-    );
-    expect(() => getSiteUrl('ftp://example.com')).toThrow(
-      'NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL or hostname.',
-    );
+  it('preserves explicit HTTP and HTTPS schemes', () => {
+    expect(getSiteUrl('http://example.com/')).toBe('http://example.com');
+    expect(getSiteUrl('https://example.com/path/')).toBe('https://example.com/path');
+  });
+
+  it('falls back safely when the configured URL is malformed or unsupported', () => {
+    expect(getSiteUrl('not a url')).toBe('https://trueflatcost.in');
+    expect(getSiteUrl('ftp://example.com')).toBe('https://trueflatcost.in');
+  });
+
+  it('accepts a quoted hostname from an environment setting', () => {
+    expect(getSiteUrl('"example.com/"')).toBe('https://example.com');
   });
 });

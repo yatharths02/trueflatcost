@@ -7,7 +7,8 @@ The project can be deployed on Vercel or Cloudflare Pages with no application se
 ## Features
 
 - Pan-India flat-cost and home-loan EMI calculator
-- City and locality calculator pages
+- City, locality, and local-body jurisdiction calculator pages
+- Locality search that selects an indicative jurisdiction and displays a rate caveat
 - Stamp-duty and GST guides for FY 2026-27
 - FAQ and breadcrumb structured data
 - Sitemap, robots, AdSense, and LLM metadata files
@@ -27,7 +28,7 @@ The project can be deployed on Vercel or Cloudflare Pages with no application se
 | `/privacy-policy` | Privacy policy |
 | `/disclaimer` | Legal and calculation disclaimer |
 
-The supported city routes cover Pune, Mumbai, Bengaluru, Hyderabad, Delhi, Gurgaon, Noida, and Chennai.
+The supported city routes cover Pune, Mumbai/MMR, Bengaluru, Hyderabad, Delhi, Gurgaon, Noida, and Chennai, with separate indicative zones for selected municipal and rural jurisdictions. Locality mappings and estimated rates must be verified with the relevant government registration portal before purchase.
 
 SEO endpoints are available at `/sitemap.xml`, `/robots.txt`, `/ads.txt`, and `/llms.txt`.
 
@@ -53,9 +54,12 @@ npm start
 
 ```bash
 npm test
+npm run test:coverage
 npm run lint
 npm run build
 ```
+
+The coverage command enforces 100% statement, branch, function, and line coverage for the jurisdiction data/calculation modules and locality lookup component.
 
 ## Environment Variables
 

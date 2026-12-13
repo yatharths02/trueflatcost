@@ -4,6 +4,8 @@ import React, { useMemo, useState } from 'react';
 import { ZONES, ZoneConfig, OwnerType, DealType } from '@/data/zones';
 import { calculateFlatCost } from '@/lib/flat-cost';
 import { getSiteUrl } from '@/lib/site-url';
+import { LocalityLookup } from '@/components/LocalityLookup';
+import type { LocalityMapping } from '@/data/localities';
 
 interface Props {
   initialZoneId?: string;
@@ -35,6 +37,7 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
   const [ratePct, setRatePct] = useState(8.25);
   const [tenureYrs, setTenureYrs] = useState(20);
   const [checkoutMsg, setCheckoutMsg] = useState('');
+  const [selectedLocality, setSelectedLocality] = useState<LocalityMapping | null>(null);
 
   const zone: ZoneConfig = useMemo(
     () => ZONES.find((z) => z.id === zoneId) ?? ZONES[0],
@@ -92,17 +95,37 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-sm">
-        <div>
-          <label className="block text-sm font-semibold text-slate-800 mb-1.5">City &amp; Local Body Zone</label>
-          <select
-            value={zoneId}
-            onChange={(e) => setZoneId(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium"
-          >
-            {ZONES.map((z) => (
-              <option key={z.id} value={z.id}>{z.name} ({z.state})</option>
-            ))}
-          </select>
+        <div className="space-y-3">
+          <LocalityLookup
+            selectedLocality={selectedLocality}
+            onSelect={(locality) => {
+              setZoneId(locality.zoneId);
+              setSelectedLocality(locality);
+            }}
+            onClear={() => setSelectedLocality(null)}
+          />
+
+          <div>
+            <label htmlFor="zone-select" className="block text-sm font-semibold text-slate-800 mb-1.5">City &amp; Local Body Zone</label>
+            <select
+              id="zone-select"
+              value={zoneId}
+              onChange={(e) => {
+                setZoneId(e.target.value);
+                setSelectedLocality(null);
+              }}
+              className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium"
+            >
+              {ZONES.map((z) => (
+                <option key={z.id} value={z.id}>{z.name} ({z.state})</option>
+              ))}
+            </select>
+            {zone.caveat && (
+              <p className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                {zone.caveat}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2">

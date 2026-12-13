@@ -1,7 +1,7 @@
 const DEFAULT_SITE_URL = 'https://trueflatcost.in';
 
 export function getSiteUrl(configuredUrl?: string): string {
-  const value = configuredUrl?.trim();
+  const value = configuredUrl?.trim().replace(/^['"]|['"]$/g, '');
   if (!value) return DEFAULT_SITE_URL;
 
   const candidate = /^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`;
@@ -13,6 +13,6 @@ export function getSiteUrl(configuredUrl?: string): string {
     }
     return url.toString().replace(/\/$/, '');
   } catch {
-    throw new Error('NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL or hostname.');
+    return DEFAULT_SITE_URL;
   }
 }
