@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">1. Information We Collect</h2>
-        <p>TrueFlatCost India is a client-side real estate cost and EMI calculator. Numbers you type into the calculator (property price, down payment, loan rate, and saved quotes) are stored locally in your browser via <code>localStorage</code> and are not sold to third parties. If you voluntarily submit the Feedback form, we receive only the message and optional contact details you submit.</p>
+        <p>TrueFlatCost India is a client-side real estate cost and EMI calculator. Calculator inputs are processed in your browser and are not saved by the application. If you voluntarily submit the Feedback form, we receive only the message and optional contact details you submit.</p>
       </section>
 
       <section className="space-y-2">

@@ -49,6 +49,14 @@ npm run build
 npm start
 ```
 
+## Quality Checks
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
 ## Environment Variables
 
 Create a local `.env.local` file and add the values required for your deployment:
@@ -58,7 +66,13 @@ NEXT_PUBLIC_SITE_URL=https://yourdomain.in
 NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
 NEXT_PUBLIC_AFFILIATE_LOAN_URL=https://example.com/loan-offers
 NEXT_PUBLIC_AFFILIATE_INTERIORS_URL=https://example.com/interior-offers
+NEXT_PUBLIC_FEEDBACK_ENDPOINT=
+NEXT_PUBLIC_PRO_REPORT_PRICE_INR=99
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
 ```
+
+Use [`.env.example`](./.env.example) as the complete configuration template. Never commit `.env.local` or Razorpay secret credentials.
 
 Update `public/ads.txt` with the final AdSense publisher configuration after approval.
 

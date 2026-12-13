@@ -4,7 +4,10 @@ import Razorpay from 'razorpay';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const amountInr = Number(process.env.NEXT_PUBLIC_PRO_REPORT_PRICE_INR || 99);
+    const parsedAmount = Number(process.env.NEXT_PUBLIC_PRO_REPORT_PRICE_INR || 99);
+    const amountInr = Number.isInteger(parsedAmount) && parsedAmount >= 1 && parsedAmount <= 100000
+      ? parsedAmount
+      : 99;
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 

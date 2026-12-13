@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ZONES, ZoneConfig, OwnerType, DealType, calcEmi, calcModt } from '@/data/zones';
+import { ZONES, ZoneConfig, OwnerType, DealType } from '@/data/zones';
+import { calculateFlatCost } from '@/lib/flat-cost';
 
 interface Props {
   initialZoneId?: string;
@@ -39,49 +40,20 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
     [zoneId]
   );
 
-  const calc = useMemo(() => {
-    const baseRs = basePriceL * 100000;
-    const isResale = deal === 'resale';
-    const parkingRs = isResale ? 0 : parkingL * 100000;
-    const agreementRs = baseRs + parkingRs;
-    const stampPct = zone.stamp[owner];
-    let stampDutyRs = agreementRs * (stampPct / 100);
-    if (owner === 'women' && zone.womenFlatDiscount) {
-      stampDutyRs = Math.max(0, stampDutyRs - zone.womenFlatDiscount);
-    }
-    let regFeeRs = agreementRs * (zone.regPct / 100);
-    if (zone.regCap !== null) regFeeRs = Math.min(regFeeRs, zone.regCap);
-    const gstPct = deal === 'uc' ? 5 : 0;
-    const gstRs = agreementRs * (gstPct / 100);
-    const possessionRs = isResale ? 0 : possessionL * 100000;
-    const brokerageRs = isResale ? agreementRs * (brokeragePct / 100) : 0;
-    const brokerageGstRs = isResale && brokerGst ? brokerageRs * 0.18 : 0;
-    const societyRs = isResale ? 35000 : 0;
-
-    const isAllCash = finMode === 'cash';
-    const effDownPct = isAllCash ? 100 : Math.min(90, Math.max(10, downPct));
-    const downRs = agreementRs * (effDownPct / 100);
-    const loanRs = isAllCash ? 0 : Math.max(0, agreementRs - downRs);
-    const modtRs = isAllCash ? 0 : calcModt(zone.id, loanRs);
-    const bankFeeRs = isAllCash ? 0 : 14160;
-    const emiRs = isAllCash ? 0 : calcEmi(loanRs, ratePct, tenureYrs);
-    const totalInterestRs = isAllCash ? 0 : Math.max(0, emiRs * tenureYrs * 12 - loanRs);
-
-    const govtTaxesRs = stampDutyRs + regFeeRs + gstRs;
-    const extrasRs = parkingRs + possessionRs + brokerageRs + brokerageGstRs + societyRs;
-    const loanCostsRs = modtRs + bankFeeRs;
-    const allInCostRs = baseRs + extrasRs + govtTaxesRs + loanCostsRs;
-    const upfrontCashRs = downRs + govtTaxesRs + possessionRs + brokerageRs + brokerageGstRs + societyRs + loanCostsRs;
-    const lifetimeCostRs = allInCostRs + totalInterestRs;
-    const tdsRs = agreementRs >= 5000000 ? agreementRs * 0.01 : 0;
-    const rbiMinDown = loanRs > 7500000 ? 25 : loanRs > 3000000 ? 20 : 10;
-
-    return {
-      agreementRs, stampPct, stampDutyRs, regFeeRs, gstPct, gstRs,
-      extrasRs, govtTaxesRs, loanCostsRs, loanRs, isAllCash, emiRs,
-      totalInterestRs, allInCostRs, upfrontCashRs, lifetimeCostRs, tdsRs, rbiMinDown,
-    };
-  }, [zone, deal, owner, basePriceL, parkingL, possessionL, brokeragePct, brokerGst, finMode, downPct, ratePct, tenureYrs]);
+  const calc = useMemo(() => calculateFlatCost({
+    zone,
+    deal,
+    owner,
+    basePriceL,
+    parkingL,
+    possessionL,
+    brokeragePct,
+    brokerGst,
+    finMode,
+    downPct,
+    ratePct,
+    tenureYrs,
+  }), [zone, deal, owner, basePriceL, parkingL, possessionL, brokeragePct, brokerGst, finMode, downPct, ratePct, tenureYrs]);
 
   async function handleRazorpayCheckout() {
     setCheckoutMsg('Creating UPI order...');
@@ -272,7 +244,7 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
               Share on WhatsApp
             </button>
           </div>
-          {checkoutMsg && <p className="p-2.5 rounded-lg bg-indigo-50 text-indigo-900">{checkoutMsg}</p>}
+          {checkoutMsg && <p role="status" aria-live="polite" className="p-2.5 rounded-lg bg-indigo-50 text-indigo-900">{checkoutMsg}</p>}
         </div>
       </aside>
     </div>

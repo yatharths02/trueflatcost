@@ -46,6 +46,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
+        <a
+          href="#main-content"
+          className="sr-only fixed left-4 top-3 z-50 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only"
+        >
+          Skip to main content
+        </a>
         {adsenseClient && (
           <Script
             async
@@ -70,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </nav>
 
-        <div className="flex-1">{children}</div>
+        <div id="main-content" className="flex-1">{children}</div>
 
         <footer className="bg-white border-t border-slate-200 mt-12">
           <div className="max-w-6xl mx-auto px-4 py-8 text-xs text-slate-500 space-y-4">

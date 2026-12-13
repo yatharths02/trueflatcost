@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Test and tooling output
+coverage/
+*.tsbuildinfo
+
+# Local environment files
+.env*
+!.env.example
+
+# Secrets and certificates
+*.pem
+*.p12
+*.pfx
+
+# Hosting and editor output
+.vercel/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Logs and OS files
+npm-debug.log*
+.DS_Store
