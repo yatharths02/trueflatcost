@@ -1,0 +1,16 @@
+# India True Flat Cost & Home Loan EMI Calculator (FY 2026-27)
+> Free Pan-India property cost, stamp duty, registration, GST, resale brokerage, MODT, and post-Dec 2026 RBI 6.00% repo home loan EMI calculator.
+
+## Programmatic City Calculators
+- /pune/wagholi-pmc : Pune PMC/PCMC (7% men / 6% women stamp duty, 1% reg capped ₹30,000, MH Art. 6 MODT 0.3% + ₹1,418)
+- /pune/gram-panchayat-fringe : Pune Rural / Gram Panchayat statutory base
+- /mumbai/bmc-stamp-duty-calculator : Mumbai BMC (6% men / 5% women, 60 sqm GST metro cap)
+- /bengaluru/bbmp-flat-cost-calculator : Bengaluru BBMP (5.6% stamp + 1% reg + 0.6% MODT)
+- /hyderabad/ghmc-flat-cost-calculator : Hyderabad GHMC (5.5% stamp/transfer + 0.5% reg)
+- /delhi/nct-stamp-duty-calculator : Delhi NCT (6% men / 4% women / 5% joint)
+- /gurgaon/haryana-urban-flat-cost : Gurgaon Urban (7% men / 5% women / 6% joint)
+- /noida/up-stamp-duty-calculator : Noida / Greater Noida (7% stamp, ₹10,000 women cap)
+- /chennai/tamil-nadu-flat-cost : Chennai Urban (7% stamp, capped TN MODT)
+
+## Disclaimer
+Indicative educational estimates only. Verify final stamp duty & registration on official state IGR portals.
