@@ -1,20 +1,75 @@
-# TrueFlatCost India — SEO & AdSense-Ready Next.js 15 Starter
+# TrueFlatCost India
 
-Zero-server-cost (₹0/mo hosting on Vercel or Cloudflare Pages) Indian Flat Cost, Stamp Duty, GST, MODT & Home Loan EMI Calculator with full technical SEO, 8 city-wise statutory guides, and AdSense/affiliate hooks.
+A Next.js 15 starter for Indian flat-cost, stamp-duty, GST, MODT, and home-loan EMI calculators. It includes technical SEO, city and locality pages, statutory guides, and hooks for Google AdSense and affiliate offers.
 
-## Included Pages & SEO Assets
-- `/` — Interactive Pan-India Flat Cost & Home Loan EMI Calculator
-- `/[city]/[locality]` — Programmatic city/locality calculator routes (Pune, Mumbai, Bengaluru, Hyderabad, Delhi, Gurgaon, Noida, Chennai)
-- `/guides` & `/guides/[city]` — 8 verified FY 2026–27 Stamp Duty & GST guides with `FAQPage` + `BreadcrumbList` JSON-LD
-- `/about` — E-E-A-T calculation methodology & IGR/RBI sources
-- `/feedback` — Working Feedback & Rate-Update form (plugs into Formspree or any webhook)
-- `/privacy-policy` & `/disclaimer` — Google AdSense & Indian affiliate disclosure compliant
-- `/sitemap.xml`, `/robots.txt`, `/ads.txt`, `/llms.txt`
+The project can be deployed on Vercel or Cloudflare Pages with no application server cost.
 
-## 15-Minute Go-Live Checklist
-1. `npm install && npm run build` (verify zero build errors locally).
-2. Push to GitHub and connect to **Vercel** or **Cloudflare Pages** (₹0/month).
-3. Attach your `.in` domain (~₹600–₹800/year) and set `NEXT_PUBLIC_SITE_URL=https://yourdomain.in`.
-4. Submit `https://yourdomain.in/sitemap.xml` in **Google Search Console** and request indexing on `/`, `/guides`, and `/guides/pune`.
-5. Apply for **Google AdSense** (once approved, set `NEXT_PUBLIC_ADSENSE_CLIENT` and update `public/ads.txt`).
-6. Plug in Indian affiliate URLs (Cuelinks / Admitad / Paisabazaar / Livspace) via `NEXT_PUBLIC_AFFILIATE_LOAN_URL` and `NEXT_PUBLIC_AFFILIATE_INTERIORS_URL`.
+## Features
+
+- Pan-India flat-cost and home-loan EMI calculator
+- City and locality calculator pages
+- Stamp-duty and GST guides for FY 2026-27
+- FAQ and breadcrumb structured data
+- Sitemap, robots, AdSense, and LLM metadata files
+- About, feedback, privacy, and disclaimer pages
+- AdSense and affiliate integration hooks
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Interactive pan-India flat-cost and EMI calculator |
+| `/[city]/[locality]` | City and locality calculator pages |
+| `/guides` | India-wide guide index |
+| `/guides/[city]` | City-specific stamp-duty and GST guide |
+| `/about` | Calculation methodology and source information |
+| `/feedback` | Feedback and rate-update form |
+| `/privacy-policy` | Privacy policy |
+| `/disclaimer` | Legal and calculation disclaimer |
+
+The supported city routes cover Pune, Mumbai, Bengaluru, Hyderabad, Delhi, Gurgaon, Noida, and Chennai.
+
+SEO endpoints are available at `/sitemap.xml`, `/robots.txt`, `/ads.txt`, and `/llms.txt`.
+
+## Local Development
+
+Requires Node.js and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Production Build
+
+```bash
+npm run build
+npm start
+```
+
+## Environment Variables
+
+Create a local `.env.local` file and add the values required for your deployment:
+
+```dotenv
+NEXT_PUBLIC_SITE_URL=https://yourdomain.in
+NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
+NEXT_PUBLIC_AFFILIATE_LOAN_URL=https://example.com/loan-offers
+NEXT_PUBLIC_AFFILIATE_INTERIORS_URL=https://example.com/interior-offers
+```
+
+Update `public/ads.txt` with the final AdSense publisher configuration after approval.
+
+## Deployment Checklist
+
+1. Install dependencies and verify the production build.
+2. Push the project to GitHub.
+3. Connect the repository to Vercel or Cloudflare Pages.
+4. Add the environment variables under the hosting provider's environment settings.
+5. Connect the `.in` domain and set `NEXT_PUBLIC_SITE_URL` to its public HTTPS URL.
+6. Submit `/sitemap.xml` to Google Search Console.
+7. Request indexing for `/`, `/guides`, and `/guides/pune`.
+8. Apply for Google AdSense, configure the publisher ID, and update `public/ads.txt`.
+9. Replace placeholder affiliate URLs with approved offer links from Cuelinks, Admitad, Paisabazaar, Livspace, or another provider.
