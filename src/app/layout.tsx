@@ -46,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en">
+    <meta name="google-site-verification" content="oLPPlYA_zy4D9zHekNKpKfUUyVqjxgomO08wKxHFYyU" />
       <body className={`${inter.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
         <a
           href="#main-content"
