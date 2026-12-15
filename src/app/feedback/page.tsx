@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { FeedbackForm } from '@/components/FeedbackForm';
 
 export const metadata: Metadata = {
-  title: 'Feedback & Rate Correction | TrueFlatCost India',
+  title: 'Feedback & Rate Correction',
   description: 'Report a city stamp duty or SRO rate change, request a new Indian city, or inquire about embedding TrueFlatCost on your builder or broker site.',
   alternates: { canonical: '/feedback' },
 };

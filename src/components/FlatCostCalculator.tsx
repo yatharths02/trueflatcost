@@ -22,20 +22,31 @@ function fmtCompact(n: number) {
   return fmtINR(abs);
 }
 
+function getNumericInputValue(value: string, fallback: number, min: number, max: number) {
+  if (value.trim() === '') return fallback;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function normalizeNumericInput(value: string, fallback: number, min: number, max: number) {
+  return value.trim() === '' ? '' : String(getNumericInputValue(value, fallback, min, max));
+}
+
 export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props) {
   const initialZone = ZONES.find((z) => z.id === initialZoneId) ?? ZONES[0];
   const [zoneId, setZoneId] = useState(initialZone.id);
   const [deal, setDeal] = useState<DealType>('uc');
   const [owner, setOwner] = useState<OwnerType>('male');
   const [basePriceL, setBasePriceL] = useState(initialZone.defaultPriceL);
-  const [parkingL, setParkingL] = useState(5);
-  const [possessionL, setPossessionL] = useState(1.75);
-  const [brokeragePct, setBrokeragePct] = useState(1);
+  const [parkingL, setParkingL] = useState('5');
+  const [possessionL, setPossessionL] = useState('1.75');
+  const [brokeragePct, setBrokeragePct] = useState('1');
   const [brokerGst, setBrokerGst] = useState(true);
   const [finMode, setFinMode] = useState<'loan' | 'cash'>('loan');
-  const [downPct, setDownPct] = useState(20);
-  const [ratePct, setRatePct] = useState(8.25);
-  const [tenureYrs, setTenureYrs] = useState(20);
+  const [downPct, setDownPct] = useState('20');
+  const [ratePct, setRatePct] = useState('8.25');
+  const [tenureYrs, setTenureYrs] = useState('20');
   const [checkoutMsg, setCheckoutMsg] = useState('');
   const [selectedLocality, setSelectedLocality] = useState<LocalityMapping | null>(null);
 
@@ -44,20 +55,27 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
     [zoneId]
   );
 
+  const numericBrokeragePct = getNumericInputValue(brokeragePct, 1, 0, 5);
+  const numericParkingL = getNumericInputValue(parkingL, 5, 0, Number.MAX_SAFE_INTEGER);
+  const numericPossessionL = getNumericInputValue(possessionL, 1.75, 0, Number.MAX_SAFE_INTEGER);
+  const numericDownPct = getNumericInputValue(downPct, 20, 10, 90);
+  const numericRatePct = getNumericInputValue(ratePct, 8.25, 1, 20);
+  const numericTenureYrs = getNumericInputValue(tenureYrs, 20, 1, 35);
+
   const calc = useMemo(() => calculateFlatCost({
     zone,
     deal,
     owner,
     basePriceL,
-    parkingL,
-    possessionL,
-    brokeragePct,
+    parkingL: numericParkingL,
+    possessionL: numericPossessionL,
+    brokeragePct: numericBrokeragePct,
     brokerGst,
     finMode,
-    downPct,
-    ratePct,
-    tenureYrs,
-  }), [zone, deal, owner, basePriceL, parkingL, possessionL, brokeragePct, brokerGst, finMode, downPct, ratePct, tenureYrs]);
+    downPct: numericDownPct,
+    ratePct: numericRatePct,
+    tenureYrs: numericTenureYrs,
+  }), [zone, deal, owner, basePriceL, numericParkingL, numericPossessionL, numericBrokeragePct, brokerGst, finMode, numericDownPct, numericRatePct, numericTenureYrs]);
 
   async function handleRazorpayCheckout() {
     setCheckoutMsg('Creating UPI order...');
@@ -84,13 +102,13 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
       `🏠 True Flat Cost (${zone.name})`,
       `Base: ${fmtCompact(basePriceL * 100000)} | All-In: ${fmtCompact(calc.allInCostRs)}`,
       `Upfront Cash: ${fmtCompact(calc.upfrontCashRs)} | Total Loan: ${fmtCompact(calc.loanRs)}`,
-      calc.isAllCash ? 'All-Cash Purchase (₹0 EMI)' : `EMI: ${fmtINR(calc.emiRs)}/mo @ ${ratePct}% (${tenureYrs} yrs)`,
+      calc.isAllCash ? 'All-Cash Purchase (₹0 EMI)' : `EMI: ${fmtINR(calc.emiRs)}/mo @ ${numericRatePct}% (${numericTenureYrs} yrs)`,
       `Calculated free on ${siteUrl}`,
     ].join('\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
   }
 
-  const affiliateUrl = process.env.NEXT_PUBLIC_LOAN_AFFILIATE_URL || '#loan-offers';
+  const affiliateUrl = process.env.NEXT_PUBLIC_AFFILIATE_LOAN_URL || '';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -173,8 +191,8 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
         {deal === 'resale' ? (
           <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
             <div>
-              <label className="font-semibold block mb-1">Brokerage (%)</label>
-              <input type="number" step="0.25" min={0} max={5} value={brokeragePct} onChange={(e) => setBrokeragePct(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <label htmlFor="brokerage-percent" className="font-semibold block mb-1">Brokerage (%)</label>
+              <input id="brokerage-percent" type="number" step="0.25" min={0} max={5} value={brokeragePct} onChange={(e) => setBrokeragePct(e.target.value)} onBlur={(e) => setBrokeragePct(normalizeNumericInput(e.currentTarget.value, 1, 0, 5))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
             </div>
             <label className="flex items-center gap-2 pt-5 cursor-pointer">
               <input type="checkbox" checked={brokerGst} onChange={(e) => setBrokerGst(e.target.checked)} />
@@ -184,12 +202,12 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
         ) : (
           <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
             <div>
-              <label className="font-semibold block mb-1">Parking &amp; Infra (₹L)</label>
-              <input type="number" step="0.5" min={0} value={parkingL} onChange={(e) => setParkingL(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <label htmlFor="parking-cost" className="font-semibold block mb-1">Parking &amp; Infra (₹L)</label>
+              <input id="parking-cost" type="number" step="0.5" min={0} value={parkingL} onChange={(e) => setParkingL(e.target.value)} onBlur={(e) => setParkingL(normalizeNumericInput(e.currentTarget.value, 5, 0, Number.MAX_SAFE_INTEGER))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
             </div>
             <div>
-              <label className="font-semibold block mb-1">Possession &amp; Maint (₹L)</label>
-              <input type="number" step="0.25" min={0} value={possessionL} onChange={(e) => setPossessionL(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <label htmlFor="possession-cost" className="font-semibold block mb-1">Possession &amp; Maint (₹L)</label>
+              <input id="possession-cost" type="number" step="0.25" min={0} value={possessionL} onChange={(e) => setPossessionL(e.target.value)} onBlur={(e) => setPossessionL(normalizeNumericInput(e.currentTarget.value, 1.75, 0, Number.MAX_SAFE_INTEGER))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
             </div>
           </div>
         )}
@@ -202,24 +220,24 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
         {finMode === 'loan' && (
           <div className="grid grid-cols-3 gap-3 text-xs">
             <div>
-              <label className="font-semibold block mb-1">Down Payment (%)</label>
-              <input type="number" min={10} max={90} value={downPct} onChange={(e) => setDownPct(Math.min(90, Math.max(10, Number(e.target.value) || 10)))} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
+              <label htmlFor="down-payment" className="font-semibold block mb-1">Down Payment (%)</label>
+              <input id="down-payment" type="number" min={10} max={90} value={downPct} onChange={(e) => setDownPct(e.target.value)} onBlur={(e) => setDownPct(normalizeNumericInput(e.currentTarget.value, 20, 10, 90))} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
             </div>
             <div>
-              <label className="font-semibold block mb-1">Rate (% p.a.)</label>
-              <input type="number" step="0.05" min={1} max={20} value={ratePct} onChange={(e) => setRatePct(Number(e.target.value) || 8.25)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
+              <label htmlFor="loan-rate" className="font-semibold block mb-1">Rate (% p.a.)</label>
+              <input id="loan-rate" type="number" step="0.05" min={1} max={20} value={ratePct} onChange={(e) => setRatePct(e.target.value)} onBlur={(e) => setRatePct(normalizeNumericInput(e.currentTarget.value, 8.25, 1, 20))} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
             </div>
             <div>
-              <label className="font-semibold block mb-1">Tenure (Yrs)</label>
-              <input type="number" min={1} max={35} value={tenureYrs} onChange={(e) => setTenureYrs(Number(e.target.value) || 20)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
+              <label htmlFor="loan-tenure" className="font-semibold block mb-1">Tenure (Yrs)</label>
+              <input id="loan-tenure" type="number" min={1} max={35} value={tenureYrs} onChange={(e) => setTenureYrs(e.target.value)} onBlur={(e) => setTenureYrs(normalizeNumericInput(e.currentTarget.value, 20, 1, 35))} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
             </div>
           </div>
         )}
 
-        {!calc.isAllCash && downPct < calc.rbiMinDown && (
+        {!calc.isAllCash && numericDownPct < calc.rbiMinDown && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex justify-between items-center gap-2">
             <span>RBI LTV Rule requires at least <strong>{calc.rbiMinDown}%</strong> down payment for this loan slab.</span>
-            <button type="button" onClick={() => setDownPct(calc.rbiMinDown)} className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold">Set {calc.rbiMinDown}%</button>
+            <button type="button" onClick={() => setDownPct(String(calc.rbiMinDown))} className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold">Set {calc.rbiMinDown}%</button>
           </div>
         )}
       </div>
@@ -258,9 +276,11 @@ export default function FlatCostCalculator({ initialZoneId = 'pune_pmc' }: Props
           {!calc.isAllCash && <div className="flex justify-between"><span>State MODT + Bank Fees</span><span className="font-semibold tabular-nums">{fmtINR(calc.loanCostsRs)}</span></div>}
 
           <div className="pt-3 space-y-2">
-            <a href={affiliateUrl} target="_blank" rel="noopener noreferrer" className="block w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-              Check Home Loan Pre-Approval (₹0 Fee) →
-            </a>
+            {affiliateUrl && (
+              <a href={affiliateUrl} target="_blank" rel="sponsored noopener noreferrer" className="block w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                Check Home Loan Pre-Approval (₹0 Fee) →
+              </a>
+            )}
             <button type="button" onClick={handleRazorpayCheckout} className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
               Unlock ₹99 Buyer Negotiator &amp; TDS PDF (UPI)
             </button>

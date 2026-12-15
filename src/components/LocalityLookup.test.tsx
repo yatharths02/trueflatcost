@@ -77,6 +77,80 @@ describe('LocalityLookup', () => {
 
     expect(zoneSelect.value).toBe('pune_gp');
     expect(screen.queryByText('Wakad')).toBeNull();
-    expect(screen.getByText(/Modeled at 4%/)).not.toBeNull();
+    expect(screen.getByText(/models 3% stamp duty for men and 2% for women-only/)).not.toBeNull();
+  });
+
+  it('keeps loan inputs editable after they are cleared', () => {
+    render(<FlatCostCalculator initialZoneId="pune_pmc" />);
+    const downPayment = screen.getByLabelText('Down Payment (%)') as HTMLInputElement;
+    const rate = screen.getByLabelText('Rate (% p.a.)') as HTMLInputElement;
+    const tenure = screen.getByLabelText('Tenure (Yrs)') as HTMLInputElement;
+
+    fireEvent.change(downPayment, { target: { value: '' } });
+    fireEvent.change(rate, { target: { value: '' } });
+    fireEvent.change(tenure, { target: { value: '' } });
+
+    expect(downPayment.value).toBe('');
+    expect(rate.value).toBe('');
+    expect(tenure.value).toBe('');
+
+    fireEvent.change(downPayment, { target: { value: '30' } });
+    fireEvent.change(rate, { target: { value: '7.5' } });
+    fireEvent.change(tenure, { target: { value: '15' } });
+
+    expect(downPayment.value).toBe('30');
+    expect(rate.value).toBe('7.5');
+    expect(tenure.value).toBe('15');
+
+    fireEvent.change(downPayment, { target: { value: '95' } });
+    expect(downPayment.value).toBe('95');
+    fireEvent.blur(downPayment);
+    expect(downPayment.value).toBe('90');
+
+    fireEvent.change(rate, { target: { value: '0' } });
+    fireEvent.blur(rate);
+    expect(rate.value).toBe('1');
+
+    fireEvent.change(tenure, { target: { value: '40' } });
+    fireEvent.blur(tenure);
+    expect(tenure.value).toBe('35');
+  });
+
+  it('keeps property cost inputs editable and validates their bounds on blur', () => {
+    render(<FlatCostCalculator initialZoneId="pune_pmc" />);
+    const parking = screen.getByLabelText('Parking & Infra (₹L)') as HTMLInputElement;
+    const possession = screen.getByLabelText('Possession & Maint (₹L)') as HTMLInputElement;
+
+    fireEvent.change(parking, { target: { value: '' } });
+    fireEvent.change(possession, { target: { value: '' } });
+    expect(parking.value).toBe('');
+    expect(possession.value).toBe('');
+
+    fireEvent.change(parking, { target: { value: '5.5' } });
+    fireEvent.change(possession, { target: { value: '2.25' } });
+    expect(parking.value).toBe('5.5');
+    expect(possession.value).toBe('2.25');
+
+    fireEvent.change(parking, { target: { value: '-1' } });
+    fireEvent.blur(parking);
+    expect(parking.value).toBe('0');
+
+    fireEvent.change(possession, { target: { value: '-1' } });
+    fireEvent.blur(possession);
+    expect(possession.value).toBe('0');
+  });
+
+  it('validates brokerage after the user finishes editing', () => {
+    render(<FlatCostCalculator initialZoneId="pune_pmc" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resale' }));
+    const brokerage = screen.getByLabelText('Brokerage (%)') as HTMLInputElement;
+
+    fireEvent.change(brokerage, { target: { value: '' } });
+    expect(brokerage.value).toBe('');
+
+    fireEvent.change(brokerage, { target: { value: '6' } });
+    expect(brokerage.value).toBe('6');
+    fireEvent.blur(brokerage);
+    expect(brokerage.value).toBe('5');
   });
 });

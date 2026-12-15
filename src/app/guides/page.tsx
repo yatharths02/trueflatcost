@@ -14,7 +14,7 @@ export default function GuidesIndexPage() {
     <main className="max-w-5xl mx-auto px-4 py-10 space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">India City-Wise Stamp Duty &amp; GST Guides (FY 2026–27)</h1>
-        <p className="text-sm text-slate-600 mt-2">Verified statutory rates, women-buyer rebates, registration caps, MODT mortgage duty, and worked flat cost examples for major Indian housing markets.</p>
+        <p className="text-sm text-slate-600 mt-2">Indicative statutory rates, women-buyer rebates, registration caps, MODT mortgage duty, and worked flat cost examples for major Indian housing markets. Verify current charges with the linked official portals before purchase.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

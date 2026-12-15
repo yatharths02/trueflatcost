@@ -2,12 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
 import { Inter } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
 const siteUrl = getSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
-const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
+const configuredAdsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
+const adsenseClient = /^ca-pub-(?!0{16}$)\d{16}$/.test(configuredAdsenseClient)
+  ? configuredAdsenseClient
+  : '';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -15,11 +20,11 @@ export const metadata: Metadata = {
     default: 'India True Flat Cost & Home Loan EMI Calculator (FY 2026–27)',
     template: '%s | TrueFlatCost India',
   },
-  description: 'Calculate exact stamp duty, registration, GST, resale brokerage, MODT, 1% TDS, and post-Dec 2026 RBI 6.00% repo home loan EMI across Pune, Mumbai, Bengaluru, Hyderabad, Delhi NCR & Chennai.',
+  description: 'Estimate stamp duty, registration, GST, resale brokerage, MODT, 1% TDS, and home loan EMI across Pune, Mumbai, Bengaluru, Hyderabad, Delhi NCR & Chennai.',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'India True Flat Cost & Home Loan EMI Calculator (FY 2026–27)',
-    description: 'Exact all-in flat purchase cost calculator with state stamp duty, GST, MODT, and RBI LTV home loan EMI.',
+    description: 'Indicative all-in flat purchase cost estimates with state stamp duty, GST, MODT, and home loan EMI.',
     url: siteUrl,
     siteName: 'TrueFlatCost India',
     locale: 'en_IN',
@@ -29,6 +34,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'India True Flat Cost & Home Loan EMI Calculator (FY 2026–27)',
     description: 'Stamp duty, registration, GST, MODT & EMI calculator for Indian home buyers.',
+  },
+  verification: {
+    google: 'oLPPlYA_zy4D9zHekNKpKfUUyVqjxgomO08wKxHFYyU',
   },
   robots: { index: true, follow: true },
 };
@@ -46,7 +54,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en">
-    <meta name="google-site-verification" content="oLPPlYA_zy4D9zHekNKpKfUUyVqjxgomO08wKxHFYyU" />
       <body className={`${inter.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
         <a
           href="#main-content"
@@ -96,6 +103,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p><strong>Advertising &amp; Affiliate Disclosure:</strong> This site is free to use and supported by Google AdSense and partner referral links at no extra cost to you.</p>
           </div>
         </footer>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

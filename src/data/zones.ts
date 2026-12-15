@@ -91,7 +91,7 @@ export const ZONES: ZoneConfig[] = [
     gstMetro: false,
     modtLabel: '0.3% of loan (cap ₹20L) + ₹1,418 NOI / filing charges (MH Art. 6)',
     portal: 'https://igrmaharashtra.gov.in',
-    caveat: 'Modeled at 4% (3% women-only) where Zilla Parishad cess applies; rates can differ by village and local cess. Verify with IGR Maharashtra.',
+    caveat: 'This calculator models 3% stamp duty for men and 2% for women-only registration before any additional village-level cess. Rates can differ by village; verify the exact amount with IGR Maharashtra.',
     defaultPriceL: 42,
   },
   {

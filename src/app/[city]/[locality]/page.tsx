@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (!zone) return {};
   return {
     title: `${zone.name} Flat Cost, Stamp Duty (${zone.stamp.male}%) & Home Loan EMI Calculator (2026)`,
-    description: `Exact FY 2026–27 ${zone.name} (${zone.state}) stamp duty (${zone.stamp.male}% men / ${zone.stamp.women}% women), registration (${zone.regPct}%), GST, resale brokerage, MODT & RBI Dec 2026 EMI calculator.`,
+    description: `Indicative FY 2026–27 ${zone.name} (${zone.state}) stamp duty (${zone.stamp.male}% men / ${zone.stamp.women}% women), registration (${zone.regPct}%), GST, resale brokerage, MODT & home loan EMI estimate.`,
+    alternates: { canonical: `/${zone.citySlug}/${zone.localitySlug}` },
   };
 }
 

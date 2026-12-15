@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'About & Calculation Methodology | TrueFlatCost India',
+  title: 'About & Calculation Methodology',
   description: 'How TrueFlatCost India calculates true all-in flat purchase cost: statutory stamp duty, registration caps, GST metro rules, MODT, and RBI LTV limits.',
   alternates: { canonical: '/about' },
 };

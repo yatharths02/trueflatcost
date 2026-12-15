@@ -9,7 +9,7 @@ export function FeedbackForm() {
   const [city, setCity] = useState('Pune');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'saved_locally' | 'error' | 'storage_error'>('idle');
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,12 +38,14 @@ export function FeedbackForm() {
     // Fallback when no endpoint is configured yet: persist locally
     try {
       const prev = JSON.parse(localStorage.getItem('trueflatcost_feedback') || '[]');
+      if (!Array.isArray(prev)) throw new Error('Stored feedback is not a list');
       prev.unshift(payload);
       localStorage.setItem('trueflatcost_feedback', JSON.stringify(prev.slice(0, 20)));
     } catch {
-      // ignore storage errors
+      setStatus('storage_error');
+      return;
     }
-    setStatus('done');
+    setStatus('saved_locally');
     setMessage('');
   }
 
@@ -51,8 +53,8 @@ export function FeedbackForm() {
     <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 text-sm">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Topic</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+          <label htmlFor="feedback-category" className="block text-xs font-semibold text-slate-700 mb-1">Topic</label>
+          <select id="feedback-category" value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
             <option>Tax / Rate Fix</option>
             <option>Feature Request</option>
             <option>Bug Report</option>
@@ -60,8 +62,8 @@ export function FeedbackForm() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
-          <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+          <label htmlFor="feedback-city" className="block text-xs font-semibold text-slate-700 mb-1">City</label>
+          <select id="feedback-city" value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
             {CITY_GUIDES.map((g) => (
               <option key={g.citySlug} value={g.cityName}>{g.cityName}</option>
             ))}
@@ -72,8 +74,8 @@ export function FeedbackForm() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">You are a</label>
-          <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+          <label htmlFor="feedback-role" className="block text-xs font-semibold text-slate-700 mb-1">You are a</label>
+          <select id="feedback-role" value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
             <option>Home Buyer</option>
             <option>RERA Broker / Channel Partner</option>
             <option>Builder Sales Team</option>
@@ -81,13 +83,15 @@ export function FeedbackForm() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Usefulness Rating</label>
+          <div className="block text-xs font-semibold text-slate-700 mb-1">Usefulness Rating</div>
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setRating(n)}
+                aria-label={`Rate ${n} out of 5`}
+                aria-pressed={rating === n}
                 className={`w-9 h-9 rounded-lg border text-xs font-bold transition ${
                   rating === n ? 'border-amber-400 bg-amber-50 text-amber-700' : 'border-slate-200 bg-slate-50 text-slate-500'
                 }`}
@@ -100,8 +104,9 @@ export function FeedbackForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
+        <label htmlFor="feedback-message" className="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
         <textarea
+          id="feedback-message"
           required
           rows={4}
           value={message}
@@ -112,8 +117,9 @@ export function FeedbackForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1">Email or WhatsApp (Optional)</label>
+        <label htmlFor="feedback-contact" className="block text-xs font-semibold text-slate-700 mb-1">Email or WhatsApp (Optional)</label>
         <input
+          id="feedback-contact"
           type="text"
           value={contact}
           onChange={(e) => setContact(e.target.value)}
@@ -123,13 +129,23 @@ export function FeedbackForm() {
       </div>
 
       {status === 'done' && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 font-medium">
+        <div role="status" className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 font-medium">
           Thank you! Your feedback has been recorded. We review rate updates and city requests weekly.
         </div>
       )}
+      {status === 'saved_locally' && (
+        <div role="status" className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 font-medium">
+          Saved only in this browser; it has not been sent to TrueFlatCost. Configure NEXT_PUBLIC_FEEDBACK_ENDPOINT to send feedback to the site.
+        </div>
+      )}
       {status === 'error' && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 font-medium">
+        <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 font-medium">
           Could not send right now—please try again in a moment.
+        </div>
+      )}
+      {status === 'storage_error' && (
+        <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 font-medium">
+          Could not save feedback in this browser. Enable local storage or configure a feedback endpoint.
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Disclaimer & No-Guarantee Policy | TrueFlatCost India',
+  title: 'Disclaimer & No-Guarantee Policy',
   description: 'Important statutory verification, RBI home loan benchmark, TDS, and affiliate disclosure disclaimers for TrueFlatCost India.',
   alternates: { canonical: '/disclaimer' },
 };
