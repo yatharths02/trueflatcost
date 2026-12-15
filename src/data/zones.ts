@@ -18,6 +18,8 @@ export interface ZoneConfig {
   defaultPriceL: number;
 }
 
+export const DEFAULT_PROPERTY_PRICE_L = 100;
+
 export const ZONES: ZoneConfig[] = [
   {
     id: 'pune_pmc',

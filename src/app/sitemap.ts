@@ -8,6 +8,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: base, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${base}/guides`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${base}/tools`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/rent-vs-buy`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/affordability`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/emi-calculator`, changeFrequency: 'monthly', priority: 0.8 },
     ...CITY_GUIDES.map((g) => ({
       url: `${base}/guides/${g.citySlug}`,
       changeFrequency: 'monthly' as const,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React, { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import FlatCostCalculator from '@/components/FlatCostCalculator';
 import { LocalityLookup } from '@/components/LocalityLookup';
@@ -152,5 +152,22 @@ describe('LocalityLookup', () => {
     expect(brokerage.value).toBe('6');
     fireEvent.blur(brokerage);
     expect(brokerage.value).toBe('5');
+  });
+
+  it('shows an itemized running-cost estimate and the relevant city guide', () => {
+    render(<FlatCostCalculator initialZoneId="pune_pmc" />);
+
+    const guideLink = screen.getByRole('link', { name: 'Read the Pune cost guide →' });
+    expect(guideLink.getAttribute('href')).toBe('/guides/pune');
+
+    fireEvent.click(screen.getByText('View itemized cost breakdown'));
+    const table = screen.getByRole('table', { name: 'Estimated cost breakdown' });
+    const rows = within(table).getAllByRole('row');
+
+    expect(within(rows[rows.length - 1]).getByText('₹95,36,498')).not.toBeNull();
+    expect(screen.getByText(/TDS u\/s 194-IA: ₹83,000 is deducted from the seller/)).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All-Cash (No Loan)' }));
+    expect(within(table).queryByText('MODT and bank fees')).toBeNull();
   });
 });

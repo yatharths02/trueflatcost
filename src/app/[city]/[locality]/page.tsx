@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import FlatCostCalculator from '@/components/FlatCostCalculator';
 import { ZONES, getZoneByRoute } from '@/data/zones';
@@ -41,6 +42,13 @@ export default async function LocalityPage({ params }: { params: Promise<{ city:
   return (
     <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex items-center gap-1.5">
+        <Link href="/" className="hover:underline">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/#locality-calculators" className="hover:underline">City &amp; locality calculators</Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-slate-800">{zone.name}</span>
+      </nav>
       <header className="space-y-1.5">
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{zone.name} Flat Cost &amp; EMI Calculator (2026)</h1>
         <p className="text-sm text-slate-600">{zone.caveat}</p>

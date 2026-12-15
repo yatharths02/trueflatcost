@@ -12,9 +12,14 @@ body {
   color: #0f172a;
 }
 
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid rgba(99, 102, 241, 0.35);
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid #0f766e;
   outline-offset: 2px;
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #0f766e;
 }
 
 .tabular-nums {

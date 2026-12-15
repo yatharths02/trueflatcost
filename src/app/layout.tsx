@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import SiteNavigation from '@/components/SiteNavigation';
 import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
@@ -13,7 +14,6 @@ const configuredAdsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
 const adsenseClient = /^ca-pub-(?!0{16}$)\d{16}$/.test(configuredAdsenseClient)
   ? configuredAdsenseClient
   : '';
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -71,19 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
 
-        <nav className="bg-white border-b border-slate-200 sticky top-0 z-30">
-          <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-            <Link href="/" className="font-bold text-slate-900 text-sm sm:text-base tracking-tight">
-              TrueFlatCost<span className="text-indigo-600">.in</span>
-            </Link>
-            <div className="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium text-slate-600">
-              <Link href="/" className="hover:text-indigo-600 transition">Calculator</Link>
-              <Link href="/guides" className="hover:text-indigo-600 transition">City Guides</Link>
-              <Link href="/about" className="hover:text-indigo-600 transition hidden sm:inline">About</Link>
-              <Link href="/feedback" className="hover:text-indigo-600 transition">Feedback</Link>
-            </div>
-          </div>
-        </nav>
+        <SiteNavigation />
 
         <div id="main-content" className="flex-1">{children}</div>
 
@@ -92,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="font-semibold text-slate-800">TrueFlatCost India · FY 2026–27 Real Estate Cost Engine</div>
               <div className="flex flex-wrap gap-4 font-medium text-slate-600">
+                <Link href="/tools" className="hover:text-indigo-600">Planning Tools</Link>
                 <Link href="/guides" className="hover:text-indigo-600">City Stamp Duty Guides</Link>
                 <Link href="/about" className="hover:text-indigo-600">About</Link>
                 <Link href="/feedback" className="hover:text-indigo-600">Feedback</Link>

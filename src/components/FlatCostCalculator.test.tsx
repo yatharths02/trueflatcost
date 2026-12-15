@@ -27,3 +27,16 @@ describe('FlatCostCalculator affiliate link', () => {
     expect(link.getAttribute('rel')).toContain('sponsored');
   });
 });
+
+describe('FlatCostCalculator purchase price defaults', () => {
+  afterEach(cleanup);
+
+  it('starts the general calculator at ₹1 crore and keeps locality defaults specific', () => {
+    const { unmount } = render(<FlatCostCalculator />);
+    expect((screen.getByRole('slider') as HTMLInputElement).value).toBe('100');
+
+    unmount();
+    render(<FlatCostCalculator initialZoneId="pune_pmc" />);
+    expect((screen.getByRole('slider') as HTMLInputElement).value).toBe('78');
+  });
+});
