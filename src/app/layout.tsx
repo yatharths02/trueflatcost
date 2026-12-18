@@ -14,6 +14,7 @@ const configuredAdsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
 const adsenseClient = /^ca-pub-(?!0{16}$)\d{16}$/.test(configuredAdsenseClient)
   ? configuredAdsenseClient
   : '';
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     title: 'India True Flat Cost & Home Loan EMI Calculator (FY 2026–27)',
-    description: 'Indicative all-in flat purchase cost estimates with state stamp duty, GST, MODT, and home loan EMI.',
+    description: 'Indicative all-in flat purchase cost estimates with state stamp duty, GST, MODT, interactive charts, and home loan EMI.',
     url: siteUrl,
     siteName: 'TrueFlatCost India',
     locale: 'en_IN',
@@ -33,13 +34,25 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'India True Flat Cost & Home Loan EMI Calculator (FY 2026–27)',
-    description: 'Stamp duty, registration, GST, MODT & EMI calculator for Indian home buyers.',
+    description: 'Stamp duty, registration, GST, MODT & interactive EMI calculator for Indian home buyers.',
   },
   verification: {
     google: 'oLPPlYA_zy4D9zHekNKpKfUUyVqjxgomO08wKxHFYyU',
   },
   robots: { index: true, follow: true },
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('tfc-theme');
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && prefersDark)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const webAppSchema = {
@@ -53,8 +66,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en">
-      <body className={`${inter.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={`${inter.className} hero-mesh bg-[#f6f8fb] text-slate-900 dark:bg-[#070b14] dark:text-slate-100 min-h-screen flex flex-col antialiased`}>
         <a
           href="#main-content"
           className="sr-only fixed left-4 top-3 z-50 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only"
@@ -75,17 +91,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <div id="main-content" className="flex-1">{children}</div>
 
-        <footer className="bg-white border-t border-slate-200 mt-12">
-          <div className="max-w-6xl mx-auto px-4 py-8 text-xs text-slate-500 space-y-4">
+        <footer className="mt-14 border-t border-slate-200/80 bg-white/80 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/80">
+          <div className="max-w-6xl mx-auto px-4 py-8 text-xs text-slate-500 dark:text-slate-400 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="font-semibold text-slate-800">TrueFlatCost India · FY 2026–27 Real Estate Cost Engine</div>
-              <div className="flex flex-wrap gap-4 font-medium text-slate-600">
-                <Link href="/tools" className="hover:text-indigo-600">Planning Tools</Link>
-                <Link href="/guides" className="hover:text-indigo-600">City Stamp Duty Guides</Link>
-                <Link href="/about" className="hover:text-indigo-600">About</Link>
-                <Link href="/feedback" className="hover:text-indigo-600">Feedback</Link>
-                <Link href="/privacy-policy" className="hover:text-indigo-600">Privacy Policy</Link>
-                <Link href="/disclaimer" className="hover:text-indigo-600">Disclaimer</Link>
+              <div className="font-semibold text-slate-800 dark:text-slate-200">TrueFlatCost India · FY 2026–27 Real Estate Cost Engine</div>
+              <div className="flex flex-wrap gap-4 font-medium text-slate-600 dark:text-slate-300">
+                <Link href="/tools" className="hover:text-emerald-600 dark:hover:text-emerald-400">Planning Tools</Link>
+                <Link href="/guides" className="hover:text-emerald-600 dark:hover:text-emerald-400">City Stamp Duty Guides</Link>
+                <Link href="/about" className="hover:text-emerald-600 dark:hover:text-emerald-400">About</Link>
+                <Link href="/feedback" className="hover:text-emerald-600 dark:hover:text-emerald-400">Feedback</Link>
+                <Link href="/privacy-policy" className="hover:text-emerald-600 dark:hover:text-emerald-400">Privacy Policy</Link>
+                <Link href="/disclaimer" className="hover:text-emerald-600 dark:hover:text-emerald-400">Disclaimer</Link>
               </div>
             </div>
             <p><strong>No-Guarantee Disclaimer:</strong> All figures are indicative educational estimates—not legal, tax, or financial advice. Verify exact stamp duty, registration, and cess on official state IGR portals before payment. Home loan sanction and rates depend solely on lender underwriting and RBI norms.</p>

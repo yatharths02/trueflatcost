@@ -34,7 +34,7 @@ export function calculateFlatCost(input: FlatCostInput) {
   let regFeeRs = agreementRs * (input.zone.regPct / 100);
   if (input.zone.regCap !== null) regFeeRs = Math.min(regFeeRs, input.zone.regCap);
 
-  const gstPct = input.deal === 'uc' ? 5 : 0;
+  const gstPct = input.deal === 'uc' ? (agreementRs <= 4500000 ? 1 : 5) : 0;
   const gstRs = agreementRs * (gstPct / 100);
   const possessionRs = isResale ? 0 : clamp(input.possessionL, 0, Number.MAX_SAFE_INTEGER, 0) * 100000;
   const brokeragePct = clamp(input.brokeragePct, 0, 5, 0);

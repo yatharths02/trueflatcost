@@ -118,6 +118,26 @@ describe('calculateFlatCost', () => {
 
     expect(result.rbiMinDown).toBe(25);
   });
+
+  it('applies 1% GST for under-construction affordable housing up to ₹45L', () => {
+    const result = calculateFlatCost({
+      zone: pune,
+      deal: 'uc',
+      owner: 'male',
+      basePriceL: 40,
+      parkingL: 2,
+      possessionL: 1,
+      brokeragePct: 1,
+      brokerGst: false,
+      finMode: 'loan',
+      downPct: 20,
+      ratePct: 8.25,
+      tenureYrs: 20,
+    });
+
+    expect(result.gstPct).toBe(1);
+    expect(result.gstRs).toBe(42000);
+  });
 });
 
 describe('getSiteUrl', () => {

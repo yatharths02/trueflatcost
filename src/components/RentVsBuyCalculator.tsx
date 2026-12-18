@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { TrendingUp } from 'lucide-react';
 import { DEFAULT_PROPERTY_PRICE_L, ZONES, type DealType, type OwnerType } from '@/data/zones';
 import { calculateRentVsBuy } from '@/lib/rent-vs-buy';
 import { formatCompactINR } from '@/lib/format-money';
 import { ToolNumberField } from '@/components/ToolNumberField';
+import { NetWorthTrajectoryChart } from '@/components/charts/FinanceCharts';
 
 function readDraft(value: string, fallback: number): number {
   if (value.trim() === '') return fallback;
@@ -81,84 +83,96 @@ export default function RentVsBuyCalculator() {
     annualMaintenancePct,
   ]);
 
-  const buyingCostsMore = result.cashOutflowDifferenceRs > 0;
+  const buyWins = result.buyAdvantageRs >= 0;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-12">
-      <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" aria-labelledby="rent-buy-inputs">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Compare two paths</p>
-          <h2 id="rent-buy-inputs" className="mt-1 text-xl font-bold text-slate-900">Your home and rent assumptions</h2>
-          <p className="mt-1 text-sm text-slate-600">Edit any figure. The estimate updates as you type; an empty field stays editable.</p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <section className="space-y-6 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-fintech sm:p-6 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/90" aria-labelledby="rent-buy-inputs">
           <div>
-            <label htmlFor="rent-zone" className="mb-1.5 block text-sm font-semibold text-slate-800">City &amp; local zone</label>
-            <select id="rent-zone" value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-              {ZONES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Compare two paths</p>
+            <h2 id="rent-buy-inputs" className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Your home and rent assumptions</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Edit any figure to see the net-worth crossover curve update live.</p>
           </div>
-          <div>
-            <label htmlFor="rent-deal" className="mb-1.5 block text-sm font-semibold text-slate-800">Property type</label>
-            <select id="rent-deal" value={deal} onChange={(event) => setDeal(event.target.value as DealType)} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-              {(Object.keys(dealLabels) as DealType[]).map((value) => <option key={value} value={value}>{dealLabels[value]}</option>)}
-            </select>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="rent-zone" className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">City &amp; local zone</label>
+              <select id="rent-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                {ZONES.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="rent-deal" className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">Property type</label>
+              <select id="rent-deal" value={deal} onChange={(e) => setDeal(e.target.value as DealType)} className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                {(Object.keys(dealLabels) as DealType[]).map((key) => <option key={key} value={key}>{dealLabels[key]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="rent-owner" className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">Registration ownership</label>
+              <select id="rent-owner" value={owner} onChange={(e) => setOwner(e.target.value as OwnerType)} className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                {(Object.keys(ownerLabels) as OwnerType[]).map((key) => <option key={key} value={key}>{ownerLabels[key]}</option>)}
+              </select>
+            </div>
+            <ToolNumberField id="purchase-price" label="Home purchase price" value={purchasePriceL} onChange={setPurchasePriceL} min={15} max={500} suffix="₹ lakh" step={1} />
+            <ToolNumberField id="monthly-rent" label="Comparable monthly rent" value={monthlyRentRs} onChange={setMonthlyRentRs} min={0} max={10000000} suffix="₹ / month" step={1000} />
+            <ToolNumberField id="comparison-years" label="How long will you stay?" value={comparisonYears} onChange={setComparisonYears} min={1} max={35} suffix="years" />
+            <ToolNumberField id="down-payment" label="Down payment" value={downPaymentPct} onChange={setDownPaymentPct} min={10} max={90} suffix="%" step={1} />
+            <ToolNumberField id="loan-rate" label="Home loan interest rate" value={loanRatePct} onChange={setLoanRatePct} min={1} max={20} suffix="% p.a." step={0.05} />
+            <ToolNumberField id="loan-tenure" label="Loan tenure" value={loanTenureYrs} onChange={setLoanTenureYrs} min={1} max={35} suffix="years" />
           </div>
-          <div>
-            <label htmlFor="rent-owner" className="mb-1.5 block text-sm font-semibold text-slate-800">Registration ownership</label>
-            <select id="rent-owner" value={owner} onChange={(event) => setOwner(event.target.value as OwnerType)} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-              {(Object.keys(ownerLabels) as OwnerType[]).map((value) => <option key={value} value={value}>{ownerLabels[value]}</option>)}
-            </select>
+
+          <details className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-200">Growth &amp; investment assumptions</summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <ToolNumberField id="rent-increase" label="Annual rent increase" value={annualRentIncreasePct} onChange={setAnnualRentIncreasePct} min={0} max={20} suffix="% p.a." step={0.5} />
+              <ToolNumberField id="home-appreciation" label="Annual home value growth" value={annualHomeAppreciationPct} onChange={setAnnualHomeAppreciationPct} min={-10} max={20} suffix="% p.a." step={0.5} hint="Can be negative; future growth is uncertain." />
+              <ToolNumberField id="investment-return" label="Return on money you invest" value={annualInvestmentReturnPct} onChange={setAnnualInvestmentReturnPct} min={0} max={20} suffix="% p.a." step={0.5} />
+              <ToolNumberField id="maintenance" label="Annual maintenance estimate" value={annualMaintenancePct} onChange={setAnnualMaintenancePct} min={0} max={10} suffix="% of home value" step={0.1} />
+            </div>
+          </details>
+        </section>
+
+        <section className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-fintech sm:p-6 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/90" aria-labelledby="rent-buy-result">
+          <div className={`rounded-2xl p-5 text-white ${buyWins ? 'bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-950' : 'bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950'}`} aria-live="polite">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              <TrendingUp className="h-4 w-4" />
+              <span>{result.comparisonYears}-Year Net Wealth Verdict</span>
+            </div>
+            <h2 id="rent-buy-result" className="mt-1.5 text-2xl font-bold tabular-nums">
+              {buyWins
+                ? `Buying leads by ${formatCompactINR(result.buyAdvantageRs)}`
+                : `Renting + SIP leads by ${formatCompactINR(Math.abs(result.buyAdvantageRs))}`}
+            </h2>
+            <p className="mt-1 text-xs text-slate-300">{formatNetWorthCrossover(result.breakEvenYears, result.comparisonYears)}</p>
           </div>
-          <ToolNumberField id="purchase-price" label="Home purchase price" value={purchasePriceL} onChange={setPurchasePriceL} min={15} max={500} suffix="₹ lakh" step={1} />
-          <ToolNumberField id="monthly-rent" label="Comparable monthly rent" value={monthlyRentRs} onChange={setMonthlyRentRs} min={0} max={10000000} suffix="₹ / month" step={1000} />
-          <ToolNumberField id="comparison-years" label="How long will you stay?" value={comparisonYears} onChange={setComparisonYears} min={1} max={35} suffix="years" />
-          <ToolNumberField id="down-payment" label="Down payment" value={downPaymentPct} onChange={setDownPaymentPct} min={10} max={90} suffix="%" step={1} />
-          <ToolNumberField id="loan-rate" label="Home loan interest rate" value={loanRatePct} onChange={setLoanRatePct} min={1} max={20} suffix="% p.a." step={0.05} />
-          <ToolNumberField id="loan-tenure" label="Loan tenure" value={loanTenureYrs} onChange={setLoanTenureYrs} min={1} max={35} suffix="years" />
-        </div>
 
-        <details className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-800">Adjust long-term assumptions</summary>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <ToolNumberField id="rent-increase" label="Annual rent increase" value={annualRentIncreasePct} onChange={setAnnualRentIncreasePct} min={0} max={20} suffix="% p.a." step={0.5} />
-            <ToolNumberField id="home-appreciation" label="Annual home value growth" value={annualHomeAppreciationPct} onChange={setAnnualHomeAppreciationPct} min={-10} max={20} suffix="% p.a." step={0.5} hint="Can be negative; future growth is uncertain." />
-            <ToolNumberField id="investment-return" label="Return on money you invest" value={annualInvestmentReturnPct} onChange={setAnnualInvestmentReturnPct} min={0} max={20} suffix="% p.a." step={0.5} />
-            <ToolNumberField id="maintenance" label="Annual maintenance estimate" value={annualMaintenancePct} onChange={setAnnualMaintenancePct} min={0} max={10} suffix="% of home value" step={0.1} />
+          <NetWorthTrajectoryChart series={result.yearlySeries} breakEvenYears={result.breakEvenYears} />
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <p className="font-semibold text-emerald-800 dark:text-emerald-300">Buyer Net Position</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900 dark:text-white">{formatCompactINR(result.buyerNetPositionRs)}</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-400">Home est: {formatCompactINR(result.futurePropertyValueRs)}</p>
+            </div>
+            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+              <p className="font-semibold text-indigo-800 dark:text-indigo-300">Renter SIP Corpus</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900 dark:text-white">{formatCompactINR(result.renterNetPositionRs)}</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-400">Total rent: {formatCompactINR(result.totalRentPaidRs)}</p>
+            </div>
           </div>
-        </details>
 
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">{zone.caveat}</p>
-      </section>
+          <dl className="space-y-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+            <div className="flex justify-between gap-4"><dt className="text-slate-600 dark:text-slate-400">All-in home buy cost (price + stamp/reg/GST/MODT)</dt><dd className="font-bold tabular-nums text-slate-900 dark:text-white">{formatCompactINR(result.purchasePriceRs + result.purchaseCostsRs)}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-slate-600 dark:text-slate-400">Upfront cash to buy (DP + stamp/GST)</dt><dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatRupees(result.upfrontBuyCashRs)}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-slate-600 dark:text-slate-400">Estimated monthly EMI</dt><dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatRupees(result.emiRs)}/mo</dd></div>
+          </dl>
 
-      <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-20 lg:col-span-5" aria-labelledby="rent-buy-result">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Estimated after {result.comparisonYears} years</p>
-          <h2 id="rent-buy-result" className="mt-1 text-xl font-bold text-slate-900">Rent vs buy comparison</h2>
-        </div>
-        <div className={`rounded-xl border p-4 ${buyingCostsMore ? 'border-amber-200 bg-amber-50' : 'border-indigo-200 bg-indigo-50'}`} aria-live="polite">
-          <p className="text-sm font-semibold text-slate-700">{buyingCostsMore ? 'Buying requires more cash over' : 'Renting and investing requires more cash over'}</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-950">{formatCompactINR(Math.abs(result.cashOutflowDifferenceRs))} in {result.comparisonYears} years</p>
-          <p className="mt-2 border-t border-slate-200/70 pt-2 text-sm font-semibold text-slate-700">{formatNetWorthCrossover(result.breakEvenYears, result.comparisonYears)}</p>
-          <p className="mt-1 text-xs text-slate-600">Cash paid excludes the final home value and investment portfolio.</p>
-        </div>
-
-        <dl className="space-y-3 text-sm">
-          <div className="flex justify-between gap-4"><dt className="text-slate-600">Estimated home loan EMI</dt><dd className="font-semibold tabular-nums">{formatRupees(result.emiRs)} / mo</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-600">Cash needed to buy initially</dt><dd className="font-semibold tabular-nums">{formatCompactINR(result.upfrontBuyCashRs)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-600">Rent paid over the period</dt><dd className="font-semibold tabular-nums">{formatCompactINR(result.totalRentPaidRs)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-600">Mortgage payments over the period</dt><dd className="font-semibold tabular-nums">{formatCompactINR(result.totalMortgagePaidRs)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-600">Home value at the end</dt><dd className="font-semibold tabular-nums">{formatCompactINR(result.futurePropertyValueRs)}</dd></div>
-          <div className="flex justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-700">Buyer cash paid over the period</dt><dd className="font-bold tabular-nums">{formatCompactINR(result.buyerCashOutflowRs)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-700">Renter cash paid over the period</dt><dd className="font-bold tabular-nums">{formatCompactINR(result.renterCashOutflowRs)}</dd></div>
-          <div className="flex justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-700">Buyer’s estimated net position</dt><dd className="font-bold tabular-nums">{formatCompactINR(result.buyerNetPositionRs)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-slate-700">Renter’s estimated investments</dt><dd className="font-bold tabular-nums">{formatCompactINR(result.renterNetPositionRs)}</dd></div>
-        </dl>
-
-        <p className="text-xs leading-5 text-slate-500">Illustrative estimate only. It assumes the renter invests the buyer’s upfront cash and any monthly savings at the selected return. It excludes sale costs, taxes, insurance, rent deposits, and major repairs. Returns, rent, home prices, and local charges can differ materially.</p>
-        <Link href="/" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-indigo-700 hover:text-indigo-900">Open the detailed flat-cost calculator →</Link>
-      </section>
+          <Link href="/" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300">
+            Open the detailed flat-cost calculator →
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }

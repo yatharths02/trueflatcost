@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/rent-vs-buy`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/affordability`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/emi-calculator`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/prepayment-calculator`, changeFrequency: 'monthly', priority: 0.85 },
     ...CITY_GUIDES.map((g) => ({
       url: `${base}/guides/${g.citySlug}`,
       changeFrequency: 'monthly' as const,

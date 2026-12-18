@@ -17,6 +17,14 @@ export interface RentVsBuyInput {
   annualMaintenancePct: number;
 }
 
+export interface RentVsBuyYearPoint {
+  year: number;
+  buyerNetWorthRs: number;
+  renterNetWorthRs: number;
+  homeValueRs: number;
+  remainingLoanRs: number;
+}
+
 function clamp(value: number, minimum: number, maximum: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(maximum, Math.max(minimum, value));
@@ -65,6 +73,7 @@ export function calculateRentVsBuy(input: RentVsBuyInput) {
   let renterInvestmentsRs = purchase.upfrontCashRs;
   let buyerInvestmentsRs = 0;
   let breakEvenMonth: number | null = null;
+  const yearlySeries: RentVsBuyYearPoint[] = [];
 
   for (let month = 1; month <= months; month += 1) {
     const completedYears = Math.floor((month - 1) / 12);
@@ -90,19 +99,27 @@ export function calculateRentVsBuy(input: RentVsBuyInput) {
     renterInvestmentsRs += Math.max(0, monthlyOwnerCostRs - monthlyRent);
     buyerInvestmentsRs += Math.max(0, monthlyRent - monthlyOwnerCostRs);
 
-    const currentBuyerEquityRs = Math.max(
-      0,
-      purchase.agreementRs * Math.pow(annualPropertyGrowth, month / 12) - remainingLoanRs,
-    );
-    const currentBuyerNetPositionRs = currentBuyerEquityRs + buyerInvestmentsRs - purchaseCostsRs;
+    const exactHomeValueRs = purchase.agreementRs * Math.pow(annualPropertyGrowth, month / 12);
+    const currentBuyerEquityRs = Math.max(0, exactHomeValueRs - remainingLoanRs);
+    const currentBuyerNetPositionRs = currentBuyerEquityRs + buyerInvestmentsRs;
     if (breakEvenMonth === null && currentBuyerNetPositionRs >= renterInvestmentsRs) {
       breakEvenMonth = month;
+    }
+
+    if (month % 12 === 0 || month === months) {
+      yearlySeries.push({
+        year: Math.ceil(month / 12),
+        buyerNetWorthRs: currentBuyerNetPositionRs,
+        renterNetWorthRs: renterInvestmentsRs,
+        homeValueRs: exactHomeValueRs,
+        remainingLoanRs,
+      });
     }
   }
 
   const futurePropertyValueRs = purchase.agreementRs * Math.pow(annualPropertyGrowth, comparisonYears);
   const buyerEquityRs = Math.max(0, futurePropertyValueRs - remainingLoanRs);
-  const buyerNetPositionRs = buyerEquityRs + buyerInvestmentsRs - purchaseCostsRs;
+  const buyerNetPositionRs = buyerEquityRs + buyerInvestmentsRs;
   const renterNetPositionRs = renterInvestmentsRs;
   const buyerCashOutflowRs = purchase.upfrontCashRs + totalMortgagePaidRs + totalMaintenancePaidRs;
   const renterCashOutflowRs = totalRentPaidRs;
@@ -128,5 +145,6 @@ export function calculateRentVsBuy(input: RentVsBuyInput) {
     cashOutflowDifferenceRs: buyerCashOutflowRs - renterCashOutflowRs,
     breakEvenYears: breakEvenMonth === null ? null : breakEvenMonth / 12,
     comparisonYears,
+    yearlySeries,
   };
 }

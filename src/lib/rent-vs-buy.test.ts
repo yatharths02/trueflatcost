@@ -78,7 +78,23 @@ describe('calculateRentVsBuy', () => {
     expect(result.totalRentPaidRs).toBeCloseTo(4528041.312797578, 4);
     expect(result.buyerCashOutflowRs).toBeCloseTo(11578302.88896181, 4);
     expect(result.renterCashOutflowRs).toBeCloseTo(4528041.312797578, 4);
-    expect(result.buyerNetPositionRs).toBeCloseTo(9961782.187924549, 4);
+    expect(result.buyerNetPositionRs).toBeCloseTo(10731360.187924549, 4);
     expect(result.breakEvenYears).toBeNull();
+  });
+
+  it('returns a yearlySeries matching the comparison horizon for charting', () => {
+    const result = calculate(50000);
+
+    expect(result.yearlySeries).toHaveLength(result.comparisonYears);
+    expect(result.yearlySeries[0].year).toBe(1);
+    expect(result.yearlySeries[result.comparisonYears - 1].year).toBe(result.comparisonYears);
+    expect(result.yearlySeries[result.comparisonYears - 1].buyerNetWorthRs).toBeCloseTo(
+      result.buyerNetPositionRs,
+      2,
+    );
+    expect(result.yearlySeries[result.comparisonYears - 1].renterNetWorthRs).toBeCloseTo(
+      result.renterNetPositionRs,
+      2,
+    );
   });
 });
